@@ -5,7 +5,7 @@ use wayland_client::{Connection, Dispatch, QueueHandle, WEnum};
 use crate::GlobalData;
 
 pub struct ToplevelManagerState {
-    pub manager: zcosmic_toplevel_manager_v1::ZcosmicToplevelManagerV1,
+    pub manager: Option<zcosmic_toplevel_manager_v1::ZcosmicToplevelManagerV1>,
 }
 
 impl ToplevelManagerState {
@@ -21,16 +21,22 @@ impl ToplevelManagerState {
             )
             .ok()?;
 
-        Some(Self { manager })
+        Some(Self { manager: Some(manager) })
     }
 
     pub fn new<D>(registry: &RegistryState, qh: &QueueHandle<D>) -> Self
     where
         D: Dispatch<zcosmic_toplevel_manager_v1::ZcosmicToplevelManagerV1, GlobalData> + 'static,
     {
-        Self::try_new(registry, qh).unwrap()
+        match Self::try_new(registry, qh) {
+            Some(state) => state,
+            None => Self {
+                manager: None,
+            },
+        }
     }
 }
+
 
 impl<D> Dispatch<zcosmic_toplevel_manager_v1::ZcosmicToplevelManagerV1, GlobalData, D>
     for ToplevelManagerState
