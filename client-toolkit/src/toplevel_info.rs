@@ -103,7 +103,7 @@ pub struct ToplevelInfoState {
 }
 
 impl ToplevelInfoState {
-    pub fn try_new<D>(registry: &RegistryState, qh: &QueueHandle<D>) -> Self
+    pub fn try_new<D>(registry: &RegistryState, qh: &QueueHandle<D>) -> Option<Self>
     where
         D: Dispatch<zcosmic_toplevel_info_v1::ZcosmicToplevelInfoV1, GlobalData>
             + Dispatch<ext_foreign_toplevel_list_v1::ExtForeignToplevelListV1, GlobalData>
@@ -124,11 +124,11 @@ impl ToplevelInfoState {
             )
             .ok();
 
-        Self {
+        Some(Self {
             foreign_toplevel_list,
             cosmic_toplevel_info,
             toplevels: Vec::new(),
-        }
+        })
     }
 
     pub fn new<D>(registry: &RegistryState, qh: &QueueHandle<D>) -> Self
@@ -137,7 +137,14 @@ impl ToplevelInfoState {
             + Dispatch<ext_foreign_toplevel_list_v1::ExtForeignToplevelListV1, GlobalData>
             + 'static,
     {
-        Self::try_new(registry, qh)
+        match Self::try_new(registry, qh) {
+            Some(state) => state,
+            None => Self {
+                foreign_toplevel_list: None,
+                cosmic_toplevel_info: None,
+                toplevels: Vec::new(),
+            },
+        }
     }
 
     pub fn info(
