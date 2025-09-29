@@ -97,13 +97,13 @@ impl ToplevelUserData {
 /// `cosmic-toplevel-info-unstable-v1` which extends it with additional information.
 #[derive(Debug)]
 pub struct ToplevelInfoState {
-    pub foreign_toplevel_list: ext_foreign_toplevel_list_v1::ExtForeignToplevelListV1,
+    pub foreign_toplevel_list: Option<ext_foreign_toplevel_list_v1::ExtForeignToplevelListV1>,
     pub cosmic_toplevel_info: Option<zcosmic_toplevel_info_v1::ZcosmicToplevelInfoV1>,
     toplevels: Vec<ToplevelData>,
 }
 
 impl ToplevelInfoState {
-    pub fn try_new<D>(registry: &RegistryState, qh: &QueueHandle<D>) -> Option<Self>
+    pub fn try_new<D>(registry: &RegistryState, qh: &QueueHandle<D>) -> Self
     where
         D: Dispatch<zcosmic_toplevel_info_v1::ZcosmicToplevelInfoV1, GlobalData>
             + Dispatch<ext_foreign_toplevel_list_v1::ExtForeignToplevelListV1, GlobalData>
@@ -115,7 +115,7 @@ impl ToplevelInfoState {
                 1..=1,
                 GlobalData,
             )
-            .ok()?;
+            .ok();
         let cosmic_toplevel_info = registry
             .bind_one::<zcosmic_toplevel_info_v1::ZcosmicToplevelInfoV1, _, _>(
                 qh,
@@ -124,11 +124,11 @@ impl ToplevelInfoState {
             )
             .ok();
 
-        Some(Self {
+        Self {
             foreign_toplevel_list,
             cosmic_toplevel_info,
             toplevels: Vec::new(),
-        })
+        }
     }
 
     pub fn new<D>(registry: &RegistryState, qh: &QueueHandle<D>) -> Self
@@ -137,7 +137,7 @@ impl ToplevelInfoState {
             + Dispatch<ext_foreign_toplevel_list_v1::ExtForeignToplevelListV1, GlobalData>
             + 'static,
     {
-        Self::try_new(registry, qh).unwrap()
+        Self::try_new(registry, qh)
     }
 
     pub fn info(
